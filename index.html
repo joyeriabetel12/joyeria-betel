@@ -115,6 +115,18 @@
     .favicon-preview { width:38px; height:38px; object-fit:contain; border:1px solid var(--line); border-radius:5px; background:white }
     .favicon-action { min-height:36px; font-size:10px }
     .empty-state { grid-column:1/-1; padding:60px 20px; border:1px dashed #d5d4cb; color:var(--muted); text-align:center; font-size:13px }
+    .category-feature { display:grid; grid-template-columns:minmax(0,1fr) 205px; align-items:center; gap:30px; margin:0 0 27px; padding:30px 34px; border:1px solid #e8dfcb; background:linear-gradient(125deg,#f3f1e9,#fbfaf7 72%) }
+    .category-feature[hidden] { display:none }
+    .category-feature .section-kicker { margin-bottom:9px }
+    .category-feature h3 { margin:0; color:var(--forest); font:400 30px/1.2 var(--serif) }
+    .category-feature h3 span { color:var(--gold) }
+    .category-feature-copy>p:not(.section-kicker) { max-width:790px; margin:12px 0 0; color:#62665d; font-size:12px; line-height:1.8 }
+    .category-feature-aside { padding-left:25px; border-left:1px solid #d3c9b3 }
+    .category-feature-aside>span { color:var(--rose); font-size:9px; font-weight:600; letter-spacing:.16em; text-transform:uppercase }
+    .category-feature-aside>p { margin:8px 0 0; color:var(--forest); font:400 19px/1.45 var(--serif) }
+    .category-feature-link { min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:8px; margin-top:15px; padding:0 13px; color:white; background:var(--forest); font-size:10px; font-weight:600; transition:background .2s }
+    .category-feature-link:hover { background:var(--deep) }
+    .category-feature-link svg { width:15px; height:15px }
     .story { min-height:328px; display:grid; grid-template-columns:1fr 1fr; background:#f0efe9 }
     .story-image { min-height:328px; background:url("https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1200&q=85") center 54%/cover }
     .story-copy { align-self:center; max-width:570px; padding:50px clamp(28px,6vw,88px) }
@@ -174,6 +186,8 @@
       .catalog-heading { align-items:start }
       .catalog-tools { flex-direction:column-reverse; align-items:end }
       .search-box input { width:170px }
+      .category-feature { grid-template-columns:1fr; gap:18px; padding:24px }
+      .category-feature-aside { padding:17px 0 0; border-top:1px solid #d3c9b3; border-left:0 }
     }
     @media(max-width:540px) {
       .announcement { min-height:31px; font-size:9px }
@@ -197,6 +211,9 @@
       .catalog h2 { font-size:31px }
       .catalog-tools { width:100%; flex-direction:row; align-items:center; justify-content:space-between }
       .search-box input { width:min(54vw,210px) }
+      .category-feature { gap:15px; margin-bottom:22px; padding:20px }
+      .category-feature h3 { font-size:25px }
+      .category-feature-copy>p:not(.section-kicker) { font-size:11px; line-height:1.75 }
       .product-grid { gap:22px 11px }
       .product-name { font-size:16px }
       .product-price { font-size:10px }
@@ -238,7 +255,21 @@
     </section>
     <section class="catalog" id="coleccion">
       <div class="catalog-heading"><div><p class="section-kicker">Encuentra tu favorita</p><h2>La colección</h2><p class="catalog-note" id="catalog-count">Piezas elegidas para ti</p></div><div class="catalog-tools"><label class="search-box" aria-label="Buscar joyas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="search" placeholder="Buscar una joya..." autocomplete="off"></label><button class="button save-button admin-only" id="add-product" type="button">+ Agregar joya</button></div></div>
-      <div class="filters" id="filters" aria-label="Filtrar por categoría"></div><div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <div class="filters" id="filters" aria-label="Filtrar por categoría"></div>
+      <section class="category-feature" id="cadenas-feature" aria-labelledby="cadenas-feature-title" hidden>
+        <div class="category-feature-copy">
+          <p class="section-kicker">Cadenas hechas para ti</p>
+          <h3 id="cadenas-feature-title">Tu estilo, tu medida, tu historia <span>en cada eslabón</span></h3>
+          <p>¿Buscas una cadena que hable por ti? En Betel no solo vendemos joyas: forjamos piezas únicas pensadas exclusivamente para ti. Ya sea el brillo inconfundible del oro de 18 quilates (o el quilataje que prefieras) o la elegancia atemporal de la plata fina, fabricamos tu cadena totalmente a medida.</p>
+          <p>Elige el tejido, el grosor y el largo exacto que deseas. Cada detalle se trabaja a mano con maestría artesanal para que lleves contigo una pieza irrepetible, hecha a tu gusto y para toda la vida. ¿Tienes un diseño en mente? Escríbenos y hagámoslo realidad.</p>
+        </div>
+        <div class="category-feature-aside">
+          <span>Oro a tu quilataje · Plata fina</span>
+          <p>Diseñada contigo, hecha para acompañarte siempre.</p>
+          <a class="category-feature-link" href="https://wa.me/573212276095?text=Hola%2C%20quiero%20cotizar%20una%20cadena%20hecha%20a%20mi%20medida." target="_blank" rel="noopener">Cotiza tu cadena <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </section>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
     </section>
     <section class="story" id="historia"><div class="story-image" role="img" aria-label="Detalle de joyas doradas"></div><div class="story-copy"><p class="section-kicker">Con cariño, desde Colombia</p><h2>Tu idea también puede convertirse en joya.</h2><p>En Betel sabemos que las piezas más especiales a veces nacen de una idea tuya. Si tienes en mente un diseño único, quieres darle un toque personal o prefieres una de nuestras joyas en oro, plata o un material especial, solo escríbenos. Creamos piezas a tu gusto, pensadas para contar tu propia historia. ¡Cuéntanos qué imaginas y lo hacemos realidad!</p><a class="text-whatsapp" href="https://wa.me/573212276095?text=Hola%2C%20quiero%20cotizar%20una%20joya%20personalizada." target="_blank" rel="noopener">Cuéntanos qué imaginas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section>
   </main>
@@ -343,7 +374,7 @@ PRESENCIA: Su combinación de colores y materiales proyecta seguridad y distinci
 COMBINACIÓN: Úsala sola para que sea el centro de atención, o acompáñala con un reloj clásico de pulso metálico o cuero oscuro.
 ASESORÍA: Consulta la talla, los materiales, el precio y la disponibilidad antes de realizar tu pedido.`,images:["Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 3.32.33 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 3.32.33 PM (1).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.26.00 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (1).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (2).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (3).jpg"]}
       ];
-      const grid = document.querySelector("#product-grid"), filtersNode = document.querySelector("#filters"), dialog = document.querySelector("#product-dialog"), detailsDialog = document.querySelector("#details-dialog"), form = document.querySelector("#product-form");
+      const grid = document.querySelector("#product-grid"), filtersNode = document.querySelector("#filters"), cadenasFeature = document.querySelector("#cadenas-feature"), dialog = document.querySelector("#product-dialog"), detailsDialog = document.querySelector("#details-dialog"), form = document.querySelector("#product-form");
       let toastTimer, formImages = [], processingImages = false, formDirty = false;
 
       function normalizeProducts(items) {
@@ -497,6 +528,7 @@ ASESORÍA: Consulta la talla, los materiales, el precio y la disponibilidad ante
         filtersNode.innerHTML=categories.map(category=>`<button class="filter${category===activeCategory?" active":""}" type="button" data-category="${escapeHtml(category)}" aria-pressed="${category===activeCategory}">${escapeHtml(category)}</button>`).join("");
         const visible=products.filter(item=>(activeCategory==="Todas"||item.category===activeCategory)&&`${item.name} ${item.category} ${item.description||""}`.toLocaleLowerCase("es").includes(searchTerm));
         document.querySelector("#catalog-count").textContent=`${visible.length} ${visible.length===1?"pieza disponible":"piezas disponibles"}`;
+        cadenasFeature.hidden=activeCategory!=="Cadenas";
         const adminMode=localAdminEnabled&&document.querySelector("#manage-toggle").getAttribute("aria-pressed")==="true";
         grid.innerHTML=visible.length?visible.map(productCard).join(""):`<div class="empty-state">No encontramos joyas con esa búsqueda. Prueba otra palabra o categoría.</div>`;
         document.body.classList.toggle("admin-mode",adminMode);
