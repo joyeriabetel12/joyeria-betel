@@ -294,6 +294,7 @@
       const DIJES_COPY_MIGRATION_KEY = "betel-joyeria-dijes-2-migration-v1";
       const CADENAS_SEED_MIGRATION_KEY = "betel-joyeria-cadenas-seed-v1";
       const TRAVEL_CHARMS_SEED_MIGRATION_KEY = "betel-joyeria-travel-charms-seed-v1";
+      const TOUS_PULSERAS_SEED_MIGRATION_KEY = "betel-joyeria-tous-pulseras-seed-v2";
       const localAdminEnabled=document.documentElement.classList.contains("local-admin-enabled");
       const phone = "573105763184";
       const DEFAULT_FAVICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#183e34"/><text x="32" y="45" text-anchor="middle" font-family="Georgia" font-size="44" fill="#e2c69b">B</text></svg>')}`;
@@ -407,7 +408,10 @@ No son solo charms, son historias. Cada uno guarda un viaje, un sueño y un recu
 DISEÑO: Esferas en tono negro mate y destellos dorados facetados que enmarcan una gema verde esmeralda de corte rectangular, creando un contraste audaz y sofisticado.
 PRESENCIA: Su combinación de colores y materiales proyecta seguridad y distinción, ideal para destacar en una ocasión especial o celebrar un logro personal.
 COMBINACIÓN: Úsala sola para que sea el centro de atención, o acompáñala con un reloj clásico de pulso metálico o cuero oscuro.
-ASESORÍA: Consulta la talla, los materiales, el precio y la disponibilidad antes de realizar tu pedido.`,images:["Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 3.32.33 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 3.32.33 PM (1).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.26.00 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (1).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (2).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (3).jpg"]}
+ASESORÍA: Consulta la talla, los materiales, el precio y la disponibilidad antes de realizar tu pedido.`,images:["Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 3.32.33 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 3.32.33 PM (1).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.26.00 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM.jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (1).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (2).jpg","Joyeria/Pulsera para hombre en oro 18k/WhatsApp Image 2026-10-07 at 5.29.08 PM (3).jpg"]},
+        {id:"pulsera-slot-1",name:"🧸✨ COLECCIÓN TOUS - SET DE 4 PULSERAS ✨🧸",category:"Pulseras",price:null,description:`COLECCIÓN TOUS • SET DE 4 PULSERAS
+
+Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la disponibilidad.`,images:["Joyeria/🧸✨ COLECCIÓN TOUS - SET DE 4 PULSERAS ✨🧸/WhatsApp Image 2026-12-04 at 6.29.00 PM.jpg","Joyeria/🧸✨ COLECCIÓN TOUS - SET DE 4 PULSERAS ✨🧸/WhatsApp Image 2026-12-04 at 6.29.53 PM.jpg","Joyeria/🧸✨ COLECCIÓN TOUS - SET DE 4 PULSERAS ✨🧸/WhatsApp Image 2026-12-04 at 6.29.53 PM (1).jpg","Joyeria/🧸✨ COLECCIÓN TOUS - SET DE 4 PULSERAS ✨🧸/WhatsApp Image 2026-12-04 at 6.29.53 PM (2).jpg","Joyeria/🧸✨ COLECCIÓN TOUS - SET DE 4 PULSERAS ✨🧸/WhatsApp Image 2026-12-04 at 6.32.23 PM.jpg"]},
       ];
       const grid = document.querySelector("#product-grid"), filtersNode = document.querySelector("#filters"), cadenasFeature = document.querySelector("#cadenas-feature"), dialog = document.querySelector("#product-dialog"), detailsDialog = document.querySelector("#details-dialog"), form = document.querySelector("#product-form");
       let toastTimer, formImages = [], processingImages = false, formDirty = false;
@@ -563,6 +567,33 @@ ASESORÍA: Consulta la talla, los materiales, el precio y la disponibilidad ante
         }
       }
       ensureTravelCharmsSeed();
+      function ensureTousPulserasSeed() {
+        try {
+          if(localStorage.getItem(TOUS_PULSERAS_SEED_MIGRATION_KEY)==="true")return;
+        } catch(error) {
+          showToast(error.message||"No se pudo revisar la colección de pulseras.");
+          return;
+        }
+        const seed=uploadedProducts.find(product=>product.id==="pulsera-slot-1");
+        if(seed) {
+          const existingProduct=products.find(product=>product.id!==seed.id&&product.category===seed.category&&product.name.trim().toLocaleLowerCase()===seed.name.trim().toLocaleLowerCase());
+          if(existingProduct) {
+            const previous=products;
+            products=products.filter(product=>product.id!==seed.id);
+            if(products.length!==previous.length&&!saveProducts()){products=previous;return;}
+          } else if(!products.some(product=>product.id===seed.id)) {
+            const previous=products;
+            products=[...products,...normalizeProducts([seed]).map(applyCatalogPrice)];
+            if(!saveProducts()){products=previous;return;}
+          }
+        }
+        try {
+          localStorage.setItem(TOUS_PULSERAS_SEED_MIGRATION_KEY,"true");
+        } catch(error) {
+          showToast(error.message||"No se pudo guardar la colección de pulseras.");
+        }
+      }
+      ensureTousPulserasSeed();
       function escapeHtml(value) { return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
       function priceDigits(value) { const digits=String(value??"").replace(/\D/g,"").replace(/^0+(?=\d)/,""); return digits||"0"; }
       function groupPrice(value) { return priceDigits(value).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
