@@ -378,9 +378,7 @@ DISEÑO: Un corazón inspirado en la esmeralda que reúne color y simbolismo en 
 SIGNIFICADO: Un detalle para expresar cariño, celebrar una fecha especial o llevar contigo un recuerdo importante.
 COMBINACIÓN: Lúcelo con una cadena de tu preferencia y adapta el largo y el estilo a tu manera de llevarlo.
 ASESORÍA: La cadena, los materiales y las características de la piedra pueden variar; consulta precio y disponibilidad con nosotros antes de comprar.`,images:["Joyeria/Dije Corazón de Esmeralda/WhatsApp Image 2026-10-07 at 10.23.49 AM.jpeg","Joyeria/Dije Corazón de Esmeralda/WhatsApp Image 2026-10-07 at 10.40.08 AM.jpeg"]},
-        {id:"dije-slot-1",name:"✨ COLECCIÓN TRAVEL - CHARMS DE VIAJE ✨",category:"Dijes",price:50000,description:`✨ COLECCIÓN TRAVEL - CHARMS DE VIAJE ✨
-
-Cada viaje merece un recuerdo que brille para siempre. Nuestra Colección Travel está inspirada en todas esas aventuras que te hacen sonreír: ese primer vuelo, ese destino soñado, esa maleta llena de ilusiones.
+        {id:"dije-slot-1",name:"✨ COLECCIÓN TRAVEL - CHARMS DE VIAJE ✨",category:"Dijes",price:50000,description:`Cada viaje merece un recuerdo que brille para siempre. Nuestra Colección Travel está inspirada en todas esas aventuras que te hacen sonreír: ese primer vuelo, ese destino soñado, esa maleta llena de ilusiones.
 
 CINCO CHARMS COLECCIONABLES EN PLATA LEY 925:
 1. Maleta de Viajes
@@ -458,8 +456,17 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
           if(!Array.isArray(parsed))throw new Error("El catálogo guardado no tiene un formato válido.");
           const hasTestProducts=parsed.some(item=>item&&TEST_PRODUCT_IDS.has(item.id));
           const loaded=normalizeProducts(parsed.filter(item=>item&&typeof item==="object"&&!TEST_PRODUCT_IDS.has(item.id)));
+          let removedTravelTitle=false;
           const enriched=loaded.map(item=>{
             const upload=uploadedProducts.find(product=>product.id===item.id);
+            if(item.id==="dije-slot-1"&&typeof item.description==="string"){
+              const travelTitle="✨ COLECCIÓN TRAVEL - CHARMS DE VIAJE ✨";
+              if(item.description.trimStart().startsWith(travelTitle)){
+                removedTravelTitle=true;
+                const description=item.description.trimStart().slice(travelTitle.length).trimStart();
+                item={...item,description};
+              }
+            }
             if(!upload)return item;
             return {
               ...item,
@@ -469,7 +476,7 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
             };
           });
           const cleaned=enriched.map(applyCatalogPrice);
-          if(hasTestProducts||migratingLegacy){
+          if(hasTestProducts||migratingLegacy||removedTravelTitle){
             localStorage.setItem(STORAGE_KEY,JSON.stringify(cleaned));
             if(migratingLegacy)localStorage.removeItem(LEGACY_STORAGE_KEY);
           }
