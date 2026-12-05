@@ -415,7 +415,11 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
       let toastTimer, formImages = [], processingImages = false, formDirty = false;
 
       function normalizeProducts(items) {
-        return items.map(item=>{
+        const uniqueById=new Map();
+        items.forEach(item=>{
+          if(item&&typeof item.id==="string")uniqueById.set(item.id,item);
+        });
+        return Array.from(uniqueById.values()).map(item=>{
           const images=Array.isArray(item.images)?item.images.filter(image=>typeof image==="string"&&image).map(image=>
             item.id==="uploaded-anillo-solitario"&&image.startsWith("Joyeria/Anillo Solitario/")
               ?image.replace("Joyeria/Anillo Solitario/","Joyeria/Anillo Doble Corona/")
@@ -455,7 +459,9 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
           const parsed=JSON.parse(saved);
           if(!Array.isArray(parsed))throw new Error("El catálogo guardado no tiene un formato válido.");
           const hasTestProducts=parsed.some(item=>item&&TEST_PRODUCT_IDS.has(item.id));
-          const loaded=normalizeProducts(parsed.filter(item=>item&&typeof item==="object"&&!TEST_PRODUCT_IDS.has(item.id)));
+          const storedProducts=parsed.filter(item=>item&&typeof item==="object"&&!TEST_PRODUCT_IDS.has(item.id));
+          const loaded=normalizeProducts(storedProducts);
+          const removedDuplicateIds=loaded.length!==storedProducts.length;
           let removedTravelTitle=false;
           const enriched=loaded.map(item=>{
             const upload=uploadedProducts.find(product=>product.id===item.id);
@@ -467,6 +473,13 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
                 item={...item,description};
               }
             }
+            if(item.id==="dije-slot-1"&&typeof item.name==="string"){
+              const travelTitle="✨ COLECCIÓN TRAVEL - CHARMS DE VIAJE ✨";
+              if(item.name!==travelTitle){
+                removedTravelTitle=true;
+                item={...item,name:travelTitle};
+              }
+            }
             if(!upload)return item;
             return {
               ...item,
@@ -476,7 +489,7 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
             };
           });
           const cleaned=enriched.map(applyCatalogPrice);
-          if(hasTestProducts||migratingLegacy||removedTravelTitle){
+          if(hasTestProducts||migratingLegacy||removedTravelTitle||removedDuplicateIds){
             localStorage.setItem(STORAGE_KEY,JSON.stringify(cleaned));
             if(migratingLegacy)localStorage.removeItem(LEGACY_STORAGE_KEY);
           }
