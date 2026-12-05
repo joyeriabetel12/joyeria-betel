@@ -620,13 +620,24 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
       function formatCop(value) { return value===null||value===undefined||value===""||Number(value)<=0?"Precio por consultar":`$ ${groupPrice(value)} COP`; }
       function parsePrice(value) { const trimmed=value.trim(); if(!trimmed||!/^[\d.]+$/.test(trimmed))return null; const digits=priceDigits(trimmed); return digits==="0"?null:digits; }
       function getProductImages(product) { return Array.isArray(product.images)&&product.images.length?product.images:[product.image||DEFAULT_PRODUCT_IMAGE]; }
+      function getPublicImageUrl(image) {
+        if(/^https?:\/\//i.test(image))return image;
+        if(/^data:image\//i.test(image))return "";
+        try{return new URL(image,window.location.href).href;}
+        catch{return "";}
+      }
+      function getWhatsAppBuyLink(product,image,priceMessage) {
+        const publicImage=getPublicImageUrl(image);
+        const imageReference=publicImage?`\n\nFoto de la pieza:\n${publicImage}`:"";
+        const message=`Hola, me interesa la joya ${product.name}${priceMessage}.${imageReference}\n\n¿Me das más información?`;
+        return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      }
       function productCard(product) {
         const images=getProductImages(product),name=escapeHtml(product.name), category=escapeHtml(product.category), image=escapeHtml(images[0]),editLabel=product.category==="Cadenas"?"Editar fotos y texto":"Editar",priceMarkup=product.category==="Cadenas"?"":`<span class="product-price">${formatCop(product.price)}</span>`,priceMessage=product.category==="Cadenas"?"":` (${formatCop(product.price)})`;
         const carousel=images.length>1?`<button class="carousel-control carousel-previous" type="button" data-slide="previous" data-product="${escapeHtml(product.id)}" aria-label="Foto anterior de ${name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="carousel-control carousel-next" type="button" data-slide="next" data-product="${escapeHtml(product.id)}" aria-label="Foto siguiente de ${name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="image-count" aria-live="polite">1 / ${images.length}</span>`:"";
         const photoUploadClass="carousel-add-photos admin-only";
-        const imageReference=/^https?:\/\//i.test(images[0])?` Imagen de referencia: ${images[0]}.`:"";
-        const message=encodeURIComponent(`Hola, me interesa la joya ${product.name}${priceMessage}.${imageReference} ¿Me das más información?`);
-        return `<article class="product-card"><div class="product-image-wrap"><img class="product-image" src="${image}" data-image-index="0" alt="${name}" loading="lazy">${carousel}<button class="${photoUploadClass}" type="button" data-images="${escapeHtml(product.id)}" aria-label="Subir fotos desde el PC al carrusel de ${name}">+ Subir fotos</button><span class="product-tag">${category}</span></div><div class="product-meta"><div><h3 class="product-name">${name}</h3></div>${priceMarkup}</div><div class="product-actions"><a class="buy-button" href="https://wa.me/${phone}?text=${message}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/><path d="M9 9a4 4 0 0 0 6 6l-1.5-1.5-1.2.5a5 5 0 0 1-2.3-2.3l.5-1.2Z"/></svg>Consultar</a><button class="details-button" type="button" data-details="${escapeHtml(product.id)}" aria-label="Ver detalles de ${name}">Ver detalles</button><button class="edit-product-button admin-only" type="button" data-edit="${escapeHtml(product.id)}" aria-label="${editLabel} de ${name}">${editLabel}</button><button class="delete-product-button admin-only" type="button" data-delete="${escapeHtml(product.id)}" aria-label="Eliminar ${name}">Eliminar</button></div></article>`;
+        const buyHref=getWhatsAppBuyLink(product,images[0],priceMessage);
+        return `<article class="product-card"><div class="product-image-wrap"><img class="product-image" src="${image}" data-image-index="0" alt="${name}" loading="lazy">${carousel}<button class="${photoUploadClass}" type="button" data-images="${escapeHtml(product.id)}" aria-label="Subir fotos desde el PC al carrusel de ${name}">+ Subir fotos</button><span class="product-tag">${category}</span></div><div class="product-meta"><div><h3 class="product-name">${name}</h3></div>${priceMarkup}</div><div class="product-actions"><a class="buy-button" href="${escapeHtml(buyHref)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/><path d="M9 9a4 4 0 0 0 6 6l-1.5-1.5-1.2.5a5 5 0 0 1-2.3-2.3l.5-1.2Z"/></svg>Consultar</a><button class="details-button" type="button" data-details="${escapeHtml(product.id)}" aria-label="Ver detalles de ${name}">Ver detalles</button><button class="edit-product-button admin-only" type="button" data-edit="${escapeHtml(product.id)}" aria-label="${editLabel} de ${name}">${editLabel}</button><button class="delete-product-button admin-only" type="button" data-delete="${escapeHtml(product.id)}" aria-label="Eliminar ${name}">Eliminar</button></div></article>`;
       }
       function productSlotCard(id,index,category) {
         const newProductTitle=category==="Dijes"?"Nuevo dije":"Nueva pulsera";
@@ -865,6 +876,9 @@ Set de cuatro pulseras. Consulta por WhatsApp los materiales, el precio y la dis
           const images=getProductImages(product),image=slide.closest(".product-image-wrap").querySelector(".product-image");
           const direction=slide.dataset.slide==="next"?1:-1,index=(Number(image.dataset.imageIndex)+direction+images.length)%images.length;
           image.src=images[index]; image.dataset.imageIndex=String(index); slide.closest(".product-image-wrap").querySelector(".image-count").textContent=`${index+1} / ${images.length}`;
+          const priceMessage=product.category==="Cadenas"?"":` (${formatCop(product.price)})`;
+          const card=slide.closest(".product-card");
+          card.querySelector(".buy-button").href=getWhatsAppBuyLink(product,images[index],priceMessage);
           return;
         }
         const edit=event.target.closest("[data-edit]"),remove=event.target.closest("[data-delete]");
